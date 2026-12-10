@@ -59,6 +59,12 @@ async function loadNews() {
   return fallbackNews;
 }
 document.querySelectorAll('.site-footer').forEach(element => { element.innerHTML = footer; });
+document.querySelectorAll('#heroQuoteForm, #quoteForm, #contactForm').forEach(form => {
+  if (form.querySelector('[name="website"]')) return;
+  const trap = document.createElement('input');
+  trap.type = 'text'; trap.name = 'website'; trap.tabIndex = -1; trap.autocomplete = 'off'; trap.setAttribute('aria-hidden', 'true'); trap.className = 'sr-only';
+  form.append(trap);
+});
 document.querySelectorAll('.footer-grid > div:last-child').forEach(column => {
   if (!column.querySelector('[href="terms.html"]')) column.insertAdjacentHTML('beforeend', '<a href="terms.html">Terms &amp; conditions</a>');
 });

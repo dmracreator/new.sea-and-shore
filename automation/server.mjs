@@ -4,10 +4,13 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = dirname(fileURLToPath(import.meta.url));
-const dataFile = join(root, 'data', 'leads.json');
+const dataFile = process.env.LEADS_FILE || join(root, 'data', 'leads.json');
 const port = Number(process.env.PORT || 8787);
 const now = () => new Date().toISOString();
 const dueAt = () => new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
+const requestLog = new Map();
+const hour = 60 * 60 * 1000;
+const day = 24 * hour;
 
 async function readLeads() {
   try { return JSON.parse(await readFile(dataFile, 'utf8')); } catch { return []; }
@@ -22,8 +25,22 @@ function json(res, status, value) {
 }
 function text(value = '') { return String(value).replace(/[&<>"']/g, char => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[char]); }
 async function body(req) {
-  let raw = ''; for await (const chunk of req) raw += chunk;
+  let raw = ''; for await (const chunk of req) { raw += chunk; if (raw.length > 16_000) throw new Error('Request is too large.'); }
   return JSON.parse(raw || '{}');
+}
+function clientIp(req) { return String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'unknown').split(',')[0].trim(); }
+function allowed(key, limit, period) {
+  const cutoff = Date.now() - period;
+  const requests = (requestLog.get(key) || []).filter(at => at > cutoff);
+  if (requests.length >= limit) return false;
+  requests.push(Date.now()); requestLog.set(key, requests); return true;
+}
+function isSpam(req, payload) {
+  if (String(payload.website || '').trim()) return 'honeypot';
+  const email = String(payload.email || '').trim().toLowerCase();
+  if (!allowed(`ip:${clientIp(req)}`, 10, hour)) return 'ip_limit';
+  if (!allowed(`email:${email}`, 3, day)) return 'email_limit';
+  return null;
 }
 async function deliver({ to, subject, html }) {
   if (!process.env.RESEND_API_KEY) return { sent: false, reason: 'mail provider not configured' };
@@ -92,8 +109,13 @@ async function followUps() {
 createServer(async (req, res) => {
   if (req.method === 'OPTIONS') return json(res, 204, {});
   try {
-    if (req.method === 'POST' && req.url === '/api/quote') { const lead = await addLead(await body(req), 'quote'); return json(res, 201, { id: lead.id, received: true, confirmationSent: lead.emailLog[0]?.sent === true }); }
-    if (req.method === 'POST' && req.url === '/api/contact') { const lead = await addLead(await body(req), 'contact'); return json(res, 201, { id: lead.id, received: true, confirmationSent: lead.emailLog[0]?.sent === true }); }
+    if (req.method === 'POST' && (req.url === '/api/quote' || req.url === '/api/contact')) {
+      const payload = await body(req); const spam = isSpam(req, payload);
+      if (spam === 'honeypot') return json(res, 201, { received: true, confirmationSent: false });
+      if (spam) return json(res, 429, { error: 'Too many requests. Please try again later.' });
+      const lead = await addLead(payload, req.url === '/api/quote' ? 'quote' : 'contact');
+      return json(res, 201, { id: lead.id, received: true, confirmationSent: lead.emailLog[0]?.sent === true });
+    }
     if (req.method === 'POST' && req.url === '/api/run-follow-ups') { if (req.headers.authorization !== `Bearer ${process.env.CRON_SECRET}`) return json(res, 401, { error: 'unauthorized' }); return json(res, 200, { processed: await followUps() }); }
     if (req.method === 'GET' && req.url === '/health') return json(res, 200, { ok: true });
     return json(res, 404, { error: 'not found' });
