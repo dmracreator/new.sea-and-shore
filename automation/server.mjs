@@ -11,6 +11,8 @@ const dueAt = () => new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString()
 const requestLog = new Map();
 const hour = 60 * 60 * 1000;
 const day = 24 * hour;
+const newsSources = (process.env.NEWS_FEED_URLS || 'https://www.freightwaves.com/feed|https://www.seatrade-maritime.com/rss.xml').split('|');
+let newsCache = { at: 0, items: [] };
 
 async function readLeads() {
   try { return JSON.parse(await readFile(dataFile, 'utf8')); } catch { return []; }
@@ -41,6 +43,23 @@ function isSpam(req, payload) {
   if (!allowed(`ip:${clientIp(req)}`, 10, hour)) return 'ip_limit';
   if (!allowed(`email:${email}`, 3, day)) return 'email_limit';
   return null;
+}
+function decodeXml(value = '') { return value.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>'); }
+function rssItems(xml) {
+  return [...xml.matchAll(/<item\b[^>]*>([\s\S]*?)<\/item>/gi)].map(([, item]) => {
+    const tag = name => decodeXml(item.match(new RegExp(`<${name}[^>]*>([\\s\\S]*?)<\\/${name}>`, 'i'))?.[1] || '').trim();
+    return { title: tag('title'), url: tag('link') };
+  }).filter(item => item.title && /^https?:\/\//.test(item.url));
+}
+async function latestNews() {
+  if (newsCache.at > Date.now() - hour && newsCache.items.length) return newsCache.items;
+  const results = await Promise.allSettled(newsSources.map(async source => rssItems(await (await fetch(source, { signal: AbortSignal.timeout(8000) })).text())));
+  const candidates = results.flatMap(result => result.status === 'fulfilled' ? result.value : []).filter((item, index, all) => all.findIndex(candidate => candidate.url === item.url) === index);
+  const primary = /container|containership|port|ocean|sea freight|canal|vessel|maritime|shipping/i;
+  const secondary = /freight|logistics|cargo|supply chain|trade lane/i;
+  const items = [...candidates.filter(item => primary.test(item.title)), ...candidates.filter(item => !primary.test(item.title) && secondary.test(item.title))].slice(0, 6);
+  if (!items.length) throw new Error('News sources are temporarily unavailable.');
+  newsCache = { at: Date.now(), items }; return items;
 }
 async function deliver({ to, subject, html }) {
   if (!process.env.RESEND_API_KEY) return { sent: false, reason: 'mail provider not configured' };
@@ -117,6 +136,7 @@ createServer(async (req, res) => {
       return json(res, 201, { id: lead.id, received: true, confirmationSent: lead.emailLog[0]?.sent === true });
     }
     if (req.method === 'POST' && req.url === '/api/run-follow-ups') { if (req.headers.authorization !== `Bearer ${process.env.CRON_SECRET}`) return json(res, 401, { error: 'unauthorized' }); return json(res, 200, { processed: await followUps() }); }
+    if (req.method === 'GET' && req.url === '/api/news') return json(res, 200, { items: await latestNews() });
     if (req.method === 'GET' && req.url === '/health') return json(res, 200, { ok: true });
     return json(res, 404, { error: 'not found' });
   } catch (error) { return json(res, 400, { error: error.message }); }

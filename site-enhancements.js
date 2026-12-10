@@ -1,10 +1,7 @@
-const fallbackNews = [
-  { title: 'Peak season continues as Asian port congestion rises', url: 'https://www.seatrade-maritime.com/containers/container-peak-season-still-ongoing-port-congestion-hits-new-high' },
-  { title: 'Asia–US container rates remain pressured by congestion and demand', url: 'https://www.icis.com/explore/resources/news/2026/09/11/11233064/asia-us-container-rates-mixed-remain-pressured-by-congested-asian-ports-persistent-demand/' },
-  { title: 'Asia–Europe services begin a partial return through the Red Sea', url: 'https://www.freightos.com/freight-resources/freightos-global-freight-outlook-september-2026/' }
-];
+const fallbackNews = [{ title: 'Sea freight market briefings and company updates from Sea and Shore', url: 'news.html' }];
 const cacheKey = 'sea-and-shore-container-news-v1';
-const cacheAge = 24 * 60 * 60 * 1000;
+const cacheAge = 60 * 60 * 1000;
+const newsAgentUrl = window.LEAD_AGENT_URL || 'https://sea-and-shore-lead-agent.onrender.com';
 document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="enhancements.css">');
 document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="insights-extras.css">');
 document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="motion.css">');
@@ -46,16 +43,33 @@ function makeNewsBar(items) {
     stream.append(link, Object.assign(document.createElement('span'), { textContent: '•', ariaHidden: 'true' }));
   });
 }
+function makeNewsPage(items) {
+  const bulletin = document.querySelector('.bulletin');
+  if (!bulletin || document.querySelector('.live-news')) return;
+  const liveItems = items.filter(item => item.url !== 'news.html');
+  if (!liveItems.length) return;
+  const section = document.createElement('section');
+  section.className = 'live-news';
+  section.innerHTML = '<div class="section-head"><div><div class="mono">Live freight headlines</div><h2>What the market is<br>talking about now.</h2></div><p>Independent container, port and logistics reporting. External links open in a new tab.</p></div><div class="news-list"></div>';
+  const list = section.querySelector('.news-list');
+  liveItems.forEach(item => {
+    const card = document.createElement('article');
+    const source = document.createElement('div'); source.className = 'mono'; source.textContent = new URL(item.url).hostname.replace(/^www\./, '');
+    const title = document.createElement('h3'); title.textContent = item.title;
+    const link = document.createElement('a'); link.href = item.url; link.target = '_blank'; link.rel = 'noreferrer'; link.textContent = 'Read source →';
+    card.append(source, title, link); list.append(card);
+  });
+  bulletin.after(section);
+}
 async function loadNews() {
   const cached = cachedNews();
   if (cached) return cached;
   try {
-    const url = 'https://api.gdeltproject.org/api/v2/doc/doc?query=container%20shipping%20OR%20ocean%20freight%20OR%20sea%20freight&mode=artlist&maxrecords=10&format=json';
-    const response = await fetch(url, { signal: AbortSignal.timeout(5000) });
+    const response = await fetch(`${newsAgentUrl}/api/news`, { signal: AbortSignal.timeout(8000) });
     const data = await response.json();
-    const items = (data.articles || []).filter(item => item.title && item.url).slice(0, 6).map(item => ({ title: item.title, url: item.url }));
+    const items = (data.items || []).filter(item => item.title && item.url).slice(0, 6);
     if (items.length) { saveNews(items); return items; }
-  } catch { /* visible fallback keeps the layout useful if public news API is unavailable */ }
+  } catch { /* Use a neutral local message rather than a stale external headline. */ }
   return fallbackNews;
 }
 document.querySelectorAll('.site-footer').forEach(element => { element.innerHTML = footer; });
@@ -86,7 +100,7 @@ document.querySelectorAll('.footer-grid').forEach(grid => {
   link.textContent = 'News';
   insights.after(link);
 });
-loadNews().then(makeNewsBar);
+loadNews().then(items => { makeNewsBar(items); makeNewsPage(items); });
 // Mobile navigation: an app-style bar fixed to the bottom of the viewport.
 const tabs = [
   { href: 'index.html', label: 'Home', icon: '<path d="M3 10.4 12 3.2l9 7.2"/><path d="M5.6 9.4V20.8h12.8V9.4"/>' },
