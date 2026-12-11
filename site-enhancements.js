@@ -16,6 +16,9 @@ document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="serv
 document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="hero-video.css">');
 document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="launch.css">');
 document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="funnel.css">');
+document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="language-and-hub.css">');
+if (location.pathname.endsWith('insights.html')) document.head.insertAdjacentHTML('beforeend', '<script defer src="insights-hub.js"><\/script>');
+if (location.pathname.endsWith('news.html')) document.head.insertAdjacentHTML('beforeend', '<script defer src="news-december.js"><\/script>');
 document.head.insertAdjacentHTML('beforeend', '<link rel="icon" href="favicon.svg" type="image/svg+xml">');
 const footer = `<div class="wrap footer-grid"><div><div class="footer-logo">SEA AND SHORE</div><p class="footer-copy">International freight coordination, customs support and warehousing from Rotterdam — connected worldwide.</p></div><div><div class="mono">Explore</div><a href="services.html">Services</a><a href="insights.html">Insights</a><a href="news.html">News</a><a href="quote.html">Request a quote</a><a href="contact.html">Contact</a></div><div><div class="mono">Contact</div><p>Westfrankelandsedijk 1<br>3115 HG Schiedam</p><a href="tel:+31104090130">+31 (0)10 409 01 30</a><a href="mailto:info@sea-and-shore.com">info@sea-and-shore.com</a></div><div><div class="mono">Partners</div><a href="https://sea-and-shore-group.com" target="_blank" rel="noreferrer">Sea and Shore Group ↗</a><a href="https://containerbooking.com" target="_blank" rel="noreferrer">Containerbooking.com ↗</a><a href="privacy.html">Privacy statement</a></div></div><div class="wrap footer-bottom"><span>© ${new Date().getFullYear()} Sea and Shore Services B.V. · KvK 50625101</span><span><a href="privacy.html">Privacy & cookies</a> · AEO certified · Available 24/7</span></div>`;
 
@@ -92,6 +95,15 @@ document.querySelectorAll('.nav').forEach(nav => {
   link.href = 'news.html';
   link.textContent = 'News';
   nav.querySelector('a[href="contact.html"]')?.before(link);
+});
+document.querySelectorAll('.site-header').forEach(header => {
+  if (header.querySelector('.language-switch')) return;
+  const isDutch = document.documentElement.lang === 'nl';
+  const switcher = document.createElement('div');
+  switcher.className = 'language-switch';
+  switcher.setAttribute('aria-label', 'Language');
+  switcher.innerHTML = `<a href="nl.html"${isDutch ? ' aria-current="page"' : ''}>NL</a><a href="index.html"${!isDutch ? ' aria-current="page"' : ''}>EN</a>`;
+  header.querySelector('.nav')?.after(switcher);
 });
 const page = location.pathname.split('/').pop() || 'index.html';
 if (page === 'index.html') {
