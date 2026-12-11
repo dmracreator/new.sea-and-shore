@@ -15,6 +15,7 @@ document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="form
 document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="services-layout.css">');
 document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="hero-video.css">');
 document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="launch.css">');
+document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="funnel.css">');
 document.head.insertAdjacentHTML('beforeend', '<link rel="icon" href="favicon.svg" type="image/svg+xml">');
 const footer = `<div class="wrap footer-grid"><div><div class="footer-logo">SEA AND SHORE</div><p class="footer-copy">International freight coordination, customs support and warehousing from Rotterdam — connected worldwide.</p></div><div><div class="mono">Explore</div><a href="services.html">Services</a><a href="insights.html">Insights</a><a href="news.html">News</a><a href="quote.html">Request a quote</a><a href="contact.html">Contact</a></div><div><div class="mono">Contact</div><p>Westfrankelandsedijk 1<br>3115 HG Schiedam</p><a href="tel:+31104090130">+31 (0)10 409 01 30</a><a href="mailto:info@sea-and-shore.com">info@sea-and-shore.com</a></div><div><div class="mono">Partners</div><a href="https://sea-and-shore-group.com" target="_blank" rel="noreferrer">Sea and Shore Group ↗</a><a href="https://containerbooking.com" target="_blank" rel="noreferrer">Containerbooking.com ↗</a><a href="privacy.html">Privacy statement</a></div></div><div class="wrap footer-bottom"><span>© ${new Date().getFullYear()} Sea and Shore Services B.V. · KvK 50625101</span><span><a href="privacy.html">Privacy & cookies</a> · AEO certified · Available 24/7</span></div>`;
 
@@ -92,6 +93,18 @@ document.querySelectorAll('.nav').forEach(nav => {
   link.textContent = 'News';
   nav.querySelector('a[href="contact.html"]')?.before(link);
 });
+const page = location.pathname.split('/').pop() || 'index.html';
+if (page === 'index.html') {
+  document.querySelector('a[href="services.html#freight"]')?.insertAdjacentHTML('afterend', '<a href="zeevracht.html">FCL &amp; LCL explained →</a>');
+  document.querySelector('a[href="services.html#customs"]')?.insertAdjacentHTML('afterend', '<a href="import-via-rotterdam.html">Import via Rotterdam →</a>');
+}
+if (page === 'services.html') {
+  const actions = { freight: ['quote.html?type=fcl&source=services-sea-freight', 'Request an FCL quote →'], 'air-road-rail': ['quote.html?type=air&source=services-time-sensitive', 'Make a transport enquiry →'], 'special-cargo': ['quote.html?type=other&source=services-special-cargo', 'Describe your cargo →'], customs: ['contact.html?topic=customs&source=services-customs', 'Ask a customs question →'], documentation: ['contact.html?topic=customs&source=services-documents', 'Get help with transport documents →'], warehousing: ['quote.html?type=warehouse&source=services-warehousing', 'Request storage space →'] };
+  Object.entries(actions).forEach(([id, [href, label]]) => {
+    const block = document.getElementById(id); const foot = block?.querySelector('.service-foot');
+    if (foot && !foot.querySelector('[data-funnel-action]')) foot.insertAdjacentHTML('beforeend', `<a data-funnel-action href="${href}">${label}</a>`);
+  });
+}
 document.querySelectorAll('.footer-grid').forEach(grid => {
   const insights = grid.querySelector('a[href="insights.html"]');
   if (!insights || grid.querySelector('a[href="news.html"]')) return;

@@ -16,7 +16,26 @@ const money = amount => new Intl.NumberFormat('en-GB', { style: 'currency', curr
 const continentFor = port => ports.find(([, name]) => name === port)?.[0];
 function populate(select) { if (select.querySelector('optgroup')) return; let current = ''; ports.forEach(([continent, name]) => { if (continent !== current) { current = continent; const group = document.createElement('optgroup'); group.label = continent; select.append(group); } const option = document.createElement('option'); option.value = name; option.textContent = name; select.lastElementChild.append(option); }); }
 function routeEstimate() { const origin = $('heroOrigin').value, destination = $('heroDestination').value, equipment = $('heroContainer').value; if (!origin || !destination || origin === destination) return null; const from = continentFor(origin), to = continentFor(destination); const key = [from, to].sort().join('-'); let [daysLow, daysHigh, low, high] = profiles[key] || [5,11,900,1600]; if (from === to) { [daysLow, daysHigh, low, high] = from === 'Europe' ? [4,10,750,1350] : [6,15,1050,1900]; } const multiplier = equipment.includes('Reefer') ? 1.3 : equipment.includes('High Cube') ? 1.08 : equipment.includes("20'") ? .78 : 1; return { daysLow, daysHigh, low: Math.round(low * multiplier / 50) * 50, high: Math.round(high * multiplier / 50) * 50 }; }
-function update() { const estimate = routeEstimate(), result = $('heroQuoteResult'); if (!estimate) { result.innerHTML = `<span>${copy.select}</span>`; return; } result.innerHTML = `<div><span>${copy.transit}</span><b>${estimate.daysLow}–${estimate.daysHigh} ${copy.days}</b></div><div><span>${copy.estimate}</span><b>${money(estimate.low)}–${money(estimate.high)}</b></div>`; }
+function update() {
+  const estimate = routeEstimate(), result = $('heroQuoteResult');
+  let quote = $('heroLiveQuote');
+  if (!quote) {
+    quote = document.createElement('a'); quote.id = 'heroLiveQuote'; quote.className = 'button light is-disabled';
+    quote.textContent = 'Request a quote for this route →';
+    form.querySelector('button[type="submit"]').before(quote);
+    const alternative = document.createElement('p'); alternative.className = 'hero-quote-alternative';
+    alternative.innerHTML = '<a href="quote.html?type=lcl&amp;source=homepage">Part load or another transport?</a>';
+    result.after(alternative);
+  }
+  if (!estimate) {
+    result.innerHTML = `<span>${copy.select}</span>`;
+    quote.href = 'quote.html?source=homepage'; quote.setAttribute('aria-disabled', 'true'); quote.classList.add('is-disabled');
+    return;
+  }
+  result.innerHTML = `<div><span>${copy.transit}</span><b>${estimate.daysLow}–${estimate.daysHigh} ${copy.days}</b></div><div><span>${copy.estimate}</span><b>${money(estimate.low)}–${money(estimate.high)}</b></div>`;
+  quote.href = `quote.html?type=fcl&source=homepage&origin=${encodeURIComponent($('heroOrigin').value)}&destination=${encodeURIComponent($('heroDestination').value)}&container=${encodeURIComponent($('heroContainer').value)}`;
+  quote.removeAttribute('aria-disabled'); quote.classList.remove('is-disabled');
+}
 populate($('heroOrigin')); populate($('heroDestination'));
 ['heroOrigin', 'heroDestination', 'heroContainer'].forEach(id => $(id).addEventListener('change', update));
-form.addEventListener('submit', async event => { event.preventDefault(); const estimate = routeEstimate(); const status = $('heroQuoteStatus'); if (!estimate) { status.textContent = copy.first; return; } const data = new FormData(form); const payload = { name: data.get('Contact name'), email: data.get('Email'), company: data.get('Company'), website: data.get('website'), details: { origin: data.get('Origin'), destination: data.get('Destination'), container: data.get('Container'), planningEstimate: `${estimate.daysLow}–${estimate.daysHigh} ${copy.days}; ${money(estimate.low)}–${money(estimate.high)}` } }; status.textContent = copy.sending; try { const response = await fetch(`${agentUrl}/api/quote`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) }); if (!response.ok) throw new Error('Request failed'); status.textContent = copy.sent; } catch { status.innerHTML = `${copy.failed} <a href="mailto:pr@sea-and-shore.com">pr@sea-and-shore.com</a>.`; } });
+form.addEventListener('submit', async event => { event.preventDefault(); const estimate = routeEstimate(); const status = $('heroQuoteStatus'); if (!estimate) { status.textContent = copy.first; return; } const data = new FormData(form); const payload = { name: data.get('Contact name'), email: data.get('Email'), company: data.get('Company'), website: data.get('website'), details: { origin: data.get('Origin'), destination: data.get('Destination'), container: data.get('Container'), planningEstimate: `${estimate.daysLow}–${estimate.daysHigh} ${copy.days}; ${money(estimate.low)}–${money(estimate.high)}`, 'Originating page': 'Homepage estimate', 'Request intent': 'Email estimate only' } }; status.textContent = copy.sending; try { const response = await fetch(`${agentUrl}/api/quote`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) }); if (!response.ok) throw new Error('Request failed'); status.textContent = copy.sent; window.dataLayer?.push({ event: 'estimate_emailed' }); } catch { status.innerHTML = `${copy.failed} <a href="mailto:pr@sea-and-shore.com">pr@sea-and-shore.com</a>.`; } });
