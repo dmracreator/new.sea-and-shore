@@ -21,10 +21,10 @@ function update() {
   let quote = $('heroLiveQuote');
   if (!quote) {
     quote = document.createElement('a'); quote.id = 'heroLiveQuote'; quote.className = 'button light is-disabled';
-    quote.textContent = 'Request a quote for this route →';
+    quote.textContent = language === 'nl' ? 'Offerte aanvragen voor deze route →' : 'Request a quote for this route →';
     form.querySelector('button[type="submit"]').before(quote);
     const alternative = document.createElement('p'); alternative.className = 'hero-quote-alternative';
-    alternative.innerHTML = '<a href="quote.html?type=lcl&amp;source=homepage">Part load or another transport?</a>';
+    alternative.innerHTML = language === 'nl' ? '<a href="quote.html?type=lcl&amp;source=homepage">Deellading of ander transport?</a>' : '<a href="quote.html?type=lcl&amp;source=homepage">Part load or another transport?</a>';
     result.after(alternative);
   }
   if (!estimate) {

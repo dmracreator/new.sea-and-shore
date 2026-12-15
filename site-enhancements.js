@@ -106,6 +106,10 @@ document.querySelectorAll('.site-header').forEach(header => {
   switcher.innerHTML = `<a href="nl.html"${isDutch ? ' aria-current="page"' : ''}>NL</a><a href="index.html?lang=en"${!isDutch ? ' aria-current="page"' : ''}>EN</a>`;
   header.querySelector('.nav')?.after(switcher);
 });
+document.querySelectorAll('.brand').forEach(brand => {
+  brand.href = document.documentElement.lang === 'nl' ? 'nl.html' : 'index.html?lang=en';
+  brand.setAttribute('aria-label', document.documentElement.lang === 'nl' ? 'Naar de Nederlandse homepage' : 'Go to the English homepage');
+});
 const page = location.pathname.split('/').pop() || 'index.html';
 if (page === 'index.html') {
   document.querySelector('a[href="services.html#freight"]')?.insertAdjacentHTML('afterend', '<a href="zeevracht.html">FCL &amp; LCL explained →</a>');
