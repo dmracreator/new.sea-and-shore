@@ -1,4 +1,5 @@
 const fallbackNews = [{ title: 'Sea freight market briefings and company updates from Sea and Shore', url: 'news.html' }];
+if (location.pathname.endsWith('index.html') && !new URLSearchParams(location.search).has('lang')) location.replace('nl.html');
 const cacheKey = 'sea-and-shore-container-news-v1';
 const cacheAge = 60 * 60 * 1000;
 const newsAgentUrl = window.LEAD_AGENT_URL || 'https://sea-and-shore-lead-agent.onrender.com';
@@ -102,7 +103,7 @@ document.querySelectorAll('.site-header').forEach(header => {
   const switcher = document.createElement('div');
   switcher.className = 'language-switch';
   switcher.setAttribute('aria-label', 'Language');
-  switcher.innerHTML = `<a href="nl.html"${isDutch ? ' aria-current="page"' : ''}>NL</a><a href="index.html"${!isDutch ? ' aria-current="page"' : ''}>EN</a>`;
+  switcher.innerHTML = `<a href="nl.html"${isDutch ? ' aria-current="page"' : ''}>NL</a><a href="index.html?lang=en"${!isDutch ? ' aria-current="page"' : ''}>EN</a>`;
   header.querySelector('.nav')?.after(switcher);
 });
 const page = location.pathname.split('/').pop() || 'index.html';
