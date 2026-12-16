@@ -19,6 +19,7 @@ document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="laun
 document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="funnel.css">');
 document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="language-and-hub.css">');
 document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="hero-placement.css">');
+document.querySelector('.native-video video')?.setAttribute('poster', 'assets/sea-and-shore-office.jpg');
 if (location.pathname.endsWith('insights.html')) document.head.insertAdjacentHTML('beforeend', '<script defer src="insights-hub.js"><\/script>');
 if (location.pathname.endsWith('news.html')) document.head.insertAdjacentHTML('beforeend', '<script defer src="news-december.js"><\/script>');
 // Local file previews can block module scripts; the route planner has no imports, so load it as a classic fallback.
