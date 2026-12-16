@@ -8,7 +8,7 @@ if (document.documentElement.lang === 'en' && main && location.pathname.endsWith
   first.before(hub);
   const search = document.createElement('div');
   search.className = 'insight-search';
-  search.innerHTML = '<label for="insight-search-input">Find a term</label><input id="insight-search-input" type="search" placeholder="Try: Incoterms, demurrage, customs, LCL, free time">';
+  search.innerHTML = '<label for="insight-search-input">Find a term</label><input id="insight-search-input" type="search" placeholder="Try: Incoterms, demurrage, customs, LCL, free time"><span class="insight-search-status">Search the guides below</span>';
   hub.after(search);
   const input = search.querySelector('input');
   topics.forEach(article => {
@@ -18,9 +18,16 @@ if (document.documentElement.lang === 'en' && main && location.pathname.endsWith
     const summary = document.createElement('summary'); summary.textContent = 'Open full guide';
     details.append(summary, ...[...body.childNodes]); body.append(details);
   });
+  const status = search.querySelector('.insight-search-status');
   input.addEventListener('input', () => {
     const query = input.value.trim().toLowerCase();
-    topics.forEach(article => article.classList.toggle('is-filtered', Boolean(query) && !article.textContent.toLowerCase().includes(query)));
+    let matches = 0;
+    topics.forEach(article => {
+      const match = !query || article.textContent.toLowerCase().includes(query);
+      article.classList.toggle('is-filtered', !match);
+      if (match) matches += 1;
+    });
+    status.textContent = query ? `${matches} ${matches === 1 ? 'guide found' : 'guides found'}` : 'Search the guides below';
   });
   addEventListener('hashchange', () => document.querySelector(location.hash + ' details')?.setAttribute('open', ''));
   document.querySelector(location.hash + ' details')?.setAttribute('open', '');
