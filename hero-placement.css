@@ -1,0 +1,21 @@
+/* Shared homepage hero alignment: the route planner is centred in the video panel. */
+.hero-image .hero-quote {
+  left: 50%;
+  transform: translate(-50%, -50%);
+  border: 1px solid rgba(29, 62, 113, .18);
+  box-shadow: 0 24px 62px rgba(8, 29, 55, .28);
+}
+
+/* The restrained outline follows the existing grid and separates the interactive card from moving video. */
+.hero-image {
+  border-left: 1px solid rgba(255, 255, 255, .14);
+}
+
+@media (max-width: 820px) {
+  .hero-image .hero-quote {
+    left: 20px;
+    right: 20px;
+    width: auto;
+    transform: none;
+  }
+}
