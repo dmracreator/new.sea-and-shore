@@ -125,6 +125,12 @@ document.querySelectorAll('.brand').forEach(brand => {
   brand.href = isDutchPage ? 'nl.html' : 'index.html?lang=en';
   brand.setAttribute('aria-label', isDutchPage ? 'Naar de Nederlandse homepage' : 'Go to the English homepage');
 });
+if (location.pathname.endsWith('contact.html')) {
+  const contactMain = document.querySelector('.page-main');
+  const contactLinks = contactMain?.querySelector('.contact-grid');
+  const companyIntro = contactMain?.querySelector('.company-intro');
+  if (contactLinks && companyIntro) contactMain.insertBefore(contactLinks, companyIntro);
+}
 if (isDutchPage) {
   document.querySelectorAll('.nav a[href="insights.html"]').forEach(link => { link.href = 'kennisbank.html'; link.textContent = 'Kennisbank'; });
   document.querySelectorAll('.nav a[href="news.html"]').forEach(link => { link.href = 'nieuws.html'; link.textContent = 'Nieuws'; });
