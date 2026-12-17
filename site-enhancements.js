@@ -117,7 +117,7 @@ document.querySelectorAll('.nav').forEach(nav => {
 });
 document.querySelectorAll('.site-header').forEach(header => {
   if (header.querySelector('.language-switch')) return;
-  const pageMap = { 'insights.html': ['kennisbank.html', 'insights.html'], 'news.html': ['nieuws.html', 'news.html'], 'kennisbank.html': ['kennisbank.html', 'insights.html'], 'nieuws.html': ['nieuws.html', 'news.html'] };
+  const pageMap = { 'services.html': ['services.html?lang=nl', 'services.html?lang=en'], 'insights.html': ['kennisbank.html', 'insights.html'], 'news.html': ['nieuws.html', 'news.html'], 'kennisbank.html': ['kennisbank.html', 'insights.html'], 'nieuws.html': ['nieuws.html', 'news.html'] };
   const current = location.pathname.split('/').pop() || 'index.html';
   const [nlPath, enPath] = pageMap[current] || (current.startsWith('news-') ? ['nieuws.html', current] : ['nl.html', 'index.html?lang=en']);
   const switcher = document.createElement('div');
@@ -139,6 +139,7 @@ if (location.pathname.endsWith('contact.html')) {
 if (isDutchPage) {
   document.querySelectorAll('.nav a[href="insights.html"]').forEach(link => { link.href = 'kennisbank.html'; link.textContent = 'Kennisbank'; });
   document.querySelectorAll('.nav a[href="news.html"]').forEach(link => { link.href = 'nieuws.html'; link.textContent = 'Nieuws'; });
+  document.querySelectorAll('a[href="services.html"]').forEach(link => { link.href = 'services.html?lang=nl'; });
 }
 const page = location.pathname.split('/').pop() || 'index.html';
 if (page === 'index.html') {
@@ -146,6 +147,32 @@ if (page === 'index.html') {
   document.querySelector('a[href="services.html#customs"]')?.insertAdjacentHTML('afterend', '<a href="import-via-rotterdam.html">Import via Rotterdam →</a>');
 }
 if (page === 'services.html') {
+  if (isDutchPage) {
+    const copy = {
+      eyebrow: 'Markten die wij bedienen', title: 'Gemaakt voor de goederen<br>die u elke dag verplaatst.',
+      intro: 'Van terugkerende containerstromen tot specialistische projectladingen: wij coördineren route, materieel, documenten en overdrachten rond de praktijk van uw sector.',
+      cards: [
+        ['01 · Consument', 'Retail & consumentengoederen', 'Terugkerende importstromen, seizoensvolumes en distributieklare levering door Europa.'],
+        ['02 · Industrie', 'Machines & onderdelen', 'Materieel, reserveonderdelen en productielading met het juiste container- of breakbulkplan.'],
+        ['03 · Landbouw', 'Agrarische producten', 'Zorgvuldige planning rond oogstmomenten, productconditie en documentvereisten.'],
+        ['04 · Grondstoffen', 'Grondstoffen & meststoffen', 'Bulk- en containerlading, gecoördineerd met de juiste classificatie en behandeling.'],
+        ['05 · Circulair', 'Recyclebare materialen', 'Import en export gepland rond vergunningen, documentatie en veilige behandeling.'],
+        ['06 · Project', 'Project- & bijzondere lading', 'Out-of-gauge, reefer- en geclassificeerde lading gepland vóór de boeking wordt geplaatst.']
+      ]
+    };
+    const sector = document.querySelector('[data-market-sectors]');
+    if (sector) {
+      sector.querySelector('[data-sector-eyebrow]').textContent = copy.eyebrow;
+      sector.querySelector('[data-sector-title]').innerHTML = copy.title;
+      sector.querySelector('[data-sector-intro]').textContent = copy.intro;
+      sector.querySelectorAll('.market-card').forEach((card, index) => {
+        const [number, name, detail] = copy.cards[index];
+        card.querySelector('[data-sector-number]').textContent = number;
+        card.querySelector('[data-sector-name]').textContent = name;
+        card.querySelector('[data-sector-copy]').textContent = detail;
+      });
+    }
+  }
   const actions = { freight: ['quote.html?type=fcl&source=services-sea-freight', 'Request an FCL quote →'], 'air-road-rail': ['quote.html?type=air&source=services-time-sensitive', 'Make a transport enquiry →'], 'special-cargo': ['quote.html?type=other&source=services-special-cargo', 'Describe your cargo →'], customs: ['contact.html?topic=customs&source=services-customs', 'Ask a customs question →'], documentation: ['contact.html?topic=customs&source=services-documents', 'Get help with transport documents →'], warehousing: ['quote.html?type=warehouse&source=services-warehousing', 'Request storage space →'] };
   Object.entries(actions).forEach(([id, [href, label]]) => {
     const block = document.getElementById(id); const foot = block?.querySelector('.service-foot');
