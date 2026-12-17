@@ -1,0 +1,9 @@
+/* The contact card and company overview are distinct sections after their order is reversed. */
+.page-main > .contact-grid + .company-intro {
+  margin-top: clamp(56px, 7vw, 92px);
+  padding-top: 0;
+}
+
+@media (max-width: 820px) {
+  .page-main > .contact-grid + .company-intro { margin-top: 48px; }
+}
