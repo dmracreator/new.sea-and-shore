@@ -6,6 +6,9 @@ const cacheAge = 60 * 60 * 1000;
 const newsAgentUrl = window.LEAD_AGENT_URL || 'https://sea-and-shore-lead-agent.onrender.com';
 const isDutchPage = document.documentElement.lang === 'nl';
 const loadScript = src => { const script = document.createElement('script'); script.src = src; script.defer = true; document.head.append(script); };
+// Events stay in memory until a visitor chooses analytics; no data is sent before that choice.
+window.seaAndShoreTrack = window.seaAndShoreTrack || ((event, details = {}) => (window.seaAndShoreTrackingQueue = window.seaAndShoreTrackingQueue || []).push([event, details]));
+loadScript('analytics.js');
 document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="enhancements.css">');
 document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="insights-extras.css">');
 document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="motion.css">');
@@ -25,6 +28,7 @@ document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="hero
 document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="content-hub.css">');
 document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="insights-search.css">');
 document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="contact-order.css">');
+document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="analytics.css">');
 document.querySelector('.native-video video')?.setAttribute('poster', 'assets/sea-and-shore-office.jpg');
 if (location.pathname.endsWith('insights.html')) loadScript('insights-hub.js');
 if (location.pathname.endsWith('news.html')) loadScript('news-december.js');

@@ -1,4 +1,5 @@
 import { estimate } from './estimate.js';
+import { trackQuoteFailed, trackQuoteSubmitted } from './quote-tracking.js';
 
 const $ = id => document.getElementById(id);
 const agentUrl = window.LEAD_AGENT_URL || 'https://sea-and-shore-lead-agent.onrender.com';
@@ -66,8 +67,9 @@ form.addEventListener('submit', async event => {
     const result = await response.json();
     form.reset(); updateEstimate();
     success.textContent = result.confirmationSent ? 'Thank you. Your request is with Sea and Shore Services and a confirmation email is on its way.' : 'Thank you. Your request is with Sea and Shore Services.';
-    window.dataLayer?.push({ event: 'quote_request_submitted', request_type: payload.details['Shipment type'] });
+    trackQuoteSubmitted(payload.details['Shipment type']);
   } catch {
+    trackQuoteFailed();
     success.innerHTML = 'We could not send your request. Your details remain in this form: please try again or <a href="mailto:info@sea-and-shore.com">email our team</a>.';
   }
 });

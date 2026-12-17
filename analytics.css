@@ -1,0 +1,8 @@
+.analytics-consent { position: fixed; z-index: 1000; right: 20px; bottom: 20px; width: min(440px, calc(100vw - 40px)); padding: 20px; background: #173b72; color: #fff; box-shadow: 0 12px 34px rgba(16, 37, 73, .3); font: 500 14px/1.55 Manrope, sans-serif; }
+.analytics-consent p { margin: 0 0 16px; }
+.analytics-consent a { color: #9fddff; font-weight: 700; }
+.analytics-consent div { display: flex; gap: 10px; flex-wrap: wrap; }
+.analytics-consent button, .analytics-preferences { border: 1px solid #fff; padding: 10px 14px; background: transparent; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.analytics-consent [data-analytics-accept] { background: #2da4df; border-color: #2da4df; color: #102549; }
+.analytics-preferences { border-color: #1b4077; background: #fff; color: #1b4077; }
+@media (max-width: 560px) { .analytics-consent { right: 12px; bottom: 12px; width: calc(100vw - 24px); } }
